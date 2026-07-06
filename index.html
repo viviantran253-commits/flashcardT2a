@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T2a Flashcards</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.2rem 2rem;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.15rem 1.6rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+            border-top: 6px solid #4a90e2;
+        }
+
+        .task-label {
+            font-size: 1.18rem;
+            font-weight: 700;
+            color: #4a90e2;
+            margin-bottom: 0.45rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .task-text {
+            font-size: 1.68rem;
+            line-height: 1.55;
+            color: #2c3e50;
+            text-align: justify;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .progress-bar {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #555;
+            background: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            white-space: nowrap;
+        }
+
+        #game-area {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .flashcard-wrapper {
+            width: 100%;
+            cursor: default;
+            margin-bottom: 0;
+        }
+
+        .flashcard-single {
+            width: 100%;
+            min-height: clamp(210px, 30vh, 300px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 2.2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background-color: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-top: 6px solid #2ecc71;
+        }
+
+        .card-text {
+            font-size: 2.38rem;
+            line-height: 1.35;
+            color: #2c3e50;
+            text-align: justify;
+            width: 100%;
+            word-wrap: break-word;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 0.85rem;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.12rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 110px;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .btn-got-it { background-color: #2ecc71; }
+        .btn-got-it:hover { background-color: #27ae60; }
+
+        .btn-review { background-color: #e74c3c; }
+        .btn-review:hover { background-color: #c0392b; }
+
+        .btn-prev {
+            background-color: #7f8c8d;
+            min-width: 90px;
+            padding: 12px 20px;
+        }
+        .btn-prev:hover { background-color: #95a5a6; }
+
+        .btn-restart { background-color: #3498db; margin-top: 20px; }
+        .btn-restart:hover { background-color: #2980b9; }
+
+        #result-screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: white;
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-top: 6px solid #4a90e2;
+        }
+
+        .result-title { font-size: 2.5rem; margin-bottom: 10px; color: #2c3e50; }
+        .result-score { font-size: 1.5rem; margin-bottom: 20px; color: #555; }
+        .result-message { font-size: 1.5rem; font-weight: bold; margin-bottom: 10px; }
+        .result-note { font-size: 1.05rem; color: #666; margin-top: 0; }
+
+        .keyboard-hint {
+            margin: 0.55rem 0 0;
+            font-size: 0.95rem;
+            color: #666;
+            text-align: center;
+        }
+
+        @media (max-width: 900px) {
+            .page { padding: 0.8rem; }
+            .main-container { gap: 0.75rem; }
+            .task-box { padding: 1rem; }
+            .task-text { font-size: 1.35rem; line-height: 1.45; }
+            .flashcard-single { min-height: 210px; padding: 1.35rem; }
+            .card-text { font-size: 1.62rem; line-height: 1.45; }
+            .toolbar { justify-content: center; }
+            .progress-bar { width: 100%; text-align: center; }
+            .btn { width: 100%; }
+            .btn-prev { width: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <div class="main-container">
+            <div class="task-box">
+                <div class="task-label">Question</div>
+                <p class="task-text">
+                    Some people think that newspapers are the best way to get news. However, others believe that they can get news better through other media. Discuss both views and give your opinion?
+                </p>
+            </div>
+
+            <div class="toolbar">
+                <div class="progress-bar" id="progress">Câu 1 / 16</div>
+            </div>
+
+            <div id="game-area">
+                <div class="flashcard-wrapper" id="flashcard">
+                    <div class="flashcard-single">
+                        <div class="card-text" id="card-text"></div>
+                    </div>
+                </div>
+
+                <div class="action-buttons" id="action-buttons">
+                    <button class="btn btn-prev" id="btn-prev" onclick="handlePrev()" title="Previous sentence">Back</button>
+                    <button class="btn btn-review" onclick="handleAnswer(0)">Again</button>
+                    <button class="btn btn-got-it" onclick="handleAnswer(1)">Got it</button>
+                </div>
+                <p class="keyboard-hint"></p>
+            </div>
+
+            <div id="result-screen">
+                <div class="result-title">Completed!</div>
+                <div class="result-score">Score: <span id="final-score">0</span> / <span id="total-score">0</span></div>
+                <div class="result-message" id="result-message"></div>
+                <p class="result-note">Press Enter or click Restart to practise again.</p>
+                <button class="btn btn-restart" onclick="restartGame()">Restart</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const essaySentences = [
+            "In recent years, the debate over whether traditional newspapers are the best source of information compared to modern media has become increasingly popular.",
+            "While traditional newspapers are often championed for their journalistic integrity, another school of thought contends that digital platforms offer a superior mode of news consumption.",
+            "Although I acknowledge the credibility of print media, I would advocate that the immediacy and multimedia capabilities of modern platforms make them the more significant source of information.",
+            "I will elucidate both viewpoints, before presenting my own perspective that the benefits of modern media are more significant.",
+            "Admittedly, the main strength of printed newspapers lies in their reliability.",
+            "Unlike many online sources that may publish unverified content, traditional newspapers usually follow strict verification processes.",
+            "Articles are carefully checked by professional editors before publication, which significantly reduces the risk of misinformation.",
+            "However, I believe that this careful process creates a major disadvantage: it takes time.",
+            "In a fast-paced world, news reported in morning papers can often become outdated by the time it reaches the readers, making it less practical for following breaking news.",
+            "In contrast, digital media offers superior benefits due to its immediacy and rich content.",
+            "Regarding speed, online platforms can provide real-time updates, allowing the audience to witness events as they happen.",
+            "This is particularly important for emergency situations where timely information is crucial.",
+            "Furthermore, digital news often integrates multimedia elements, such as videos and live streams.",
+            "These features create a more engaging experience and help viewers understand the context of a story more deeply than static text on paper ever could.",
+            "In conclusion, although traditional newspapers are still a valuable source of verified information, I firmly believe that modern media is the superior option due to its convenience and variety.",
+            "Ideally, readers should take advantage of online news for its speed while remaining cautious about the accuracy of the sources."
+        ];
+
+        let currentIndex = 0;
+        let cardScores = [];
+
+        const elCardText = document.getElementById('card-text');
+        const elProgress = document.getElementById('progress');
+        const elGameArea = document.getElementById('game-area');
+        const elResultScreen = document.getElementById('result-screen');
+        const elPrevBtn = document.getElementById('btn-prev');
+
+        function initGame() {
+            currentIndex = 0;
+            cardScores = new Array(essaySentences.length).fill(null);
+            elGameArea.style.display = 'flex';
+            elResultScreen.style.display = 'none';
+            elProgress.style.display = 'block';
+            loadCard();
+        }
+
+        function loadCard() {
+            elPrevBtn.style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+            elCardText.textContent = essaySentences[currentIndex];
+            elProgress.innerText = `${currentIndex + 1} / ${essaySentences.length}`;
+        }
+
+        function moveToNext() {
+            currentIndex++;
+            if (currentIndex < essaySentences.length) {
+                loadCard();
+            } else {
+                showResults();
+            }
+        }
+
+        function handleAnswer(points) {
+            cardScores[currentIndex] = points;
+            moveToNext();
+        }
+
+        function handlePrev() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard();
+            }
+        }
+
+        function showResults() {
+            elGameArea.style.display = 'none';
+            elProgress.style.display = 'none';
+            elResultScreen.style.display = 'flex';
+
+            const totalScore = cardScores.reduce((sum, p) => sum + (p || 0), 0);
+            const totalCards = essaySentences.length;
+            document.getElementById('final-score').innerText = totalScore;
+            document.getElementById('total-score').innerText = totalCards;
+
+            const percentage = (totalScore / totalCards) * 100;
+            const msgEl = document.getElementById('result-message');
+
+            if (percentage >= 80) {
+                msgEl.innerText = "Excellent work!";
+                msgEl.style.color = "#2ecc71";
+            } else {
+                msgEl.innerText = "Keep practicing!";
+                msgEl.style.color = "#e74c3c";
+            }
+        }
+
+        function restartGame() {
+            initGame();
+        }
+
+        document.addEventListener('keydown', function(event) {
+            const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+            const isTyping = activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select';
+            if (isTyping || event.repeat) return;
+
+            const gameIsVisible = window.getComputedStyle(elGameArea).display !== 'none';
+            const resultIsVisible = window.getComputedStyle(elResultScreen).display !== 'none';
+
+            if (gameIsVisible) {
+                if (event.key === 'ArrowRight') {
+                    event.preventDefault();
+                    handleAnswer(0);
+                }
+
+                if (event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    handlePrev();
+                }
+            }
+
+            if (resultIsVisible && event.key === 'Enter') {
+                event.preventDefault();
+                restartGame();
+            }
+        });
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>
